@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>hi</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: black;
+      color: white;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: monospace;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: flash 0.8s infinite alternate;
+    }
+
+    @keyframes flash {
+      from { background: black; }
+      to { background: #111; }
+    }
+
+    #container {
+      text-align: center;
+    }
+
+    #text {
+      font-size: 6rem;
+      letter-spacing: 2px;
+    }
+
+    #timer {
+      margin-top: 20px;
+      font-size: 1.2rem;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+  <div id="container">
+    <div id="text">hi :3</div>
+    <div id="timer"></div>
+  </div>
+
+  <script>
+    const DURATION = 10 * 60 * 1000;
+
+    let start = localStorage.getItem("lock_start");
+
+    if (!start) {
+      start = Date.now();
+      localStorage.setItem("lock_start", start);
+    }
+
+    start = Number(start);
+
+    function tick() {
+      const now = Date.now();
+      const remaining = DURATION - (now - start);
+
+      if (remaining <= 0) {
+        localStorage.removeItem("lock_start");
+        document.body.innerHTML =
+          "<div style='font-family: monospace; font-size: 3rem;'>you may leave</div>";
+        return;
+      }
+
+      const m = Math.floor(remaining / 60000);
+      const s = Math.floor((remaining % 60000) / 1000);
+
+      document.getElementById("timer").textContent =
+        `${m}:${String(s).padStart(2, "0")}`;
+
+      requestAnimationFrame(tick);
+    }
+
+    tick();
+
+    document.addEventListener("click", () => {
+      document.documentElement.requestFullscreen?.();
+    });
+  </script>
+</body>
+</html>
